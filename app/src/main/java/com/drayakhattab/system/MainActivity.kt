@@ -51,6 +51,14 @@ class MainActivity : AppCompatActivity() {
 
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
+            // زرار الطباعة في الموقع يفتح قايمة طباعة الأندرويد
+            override fun onPageFinished(view: WebView?, url: String?) {
+                view?.evaluateJavascript(
+                    "window.print = function () { window.dispatchEvent(new Event('beforeprint')); AndroidBridge.printPage(); };",
+                    null
+                )
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
                 if (url.startsWith("https://wa.me") || url.startsWith("whatsapp:") ||
@@ -148,7 +156,7 @@ class MainActivity : AppCompatActivity() {
         fun printPage() {
             webView.post {
                 val currentUrl = webView.url ?: ""
-                val isLandscape = currentUrl.contains("food_map")
+                val isLandscape = currentUrl.contains("food_map") || currentUrl.contains("cards")
                 val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
                 val jobName = "DrAya_Print_${System.currentTimeMillis()}"
                 val printAdapter = webView.createPrintDocumentAdapter(jobName)
